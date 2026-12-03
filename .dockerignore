@@ -1,5 +1,8 @@
 **/node_modules
 **/.git
+web/dist/
+web/auto-imports.d.ts
+web/components.d.ts
 log/
 run/
 tmp/

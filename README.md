@@ -16,19 +16,24 @@ docker run -p 2788:2788 -v skynet-admin-data:/data/db -d hanxi/skynet-admin
 
 Docker 镜像内置 MongoDB 7.0，数据通过 `/data/db` 挂载到命名卷。升级旧版 MongoDB 部署时，先备份原数据库，再将数据恢复到新版 MongoDB。
 
-从源码构建镜像时，先运行 `git submodule update --init --recursive` 拉取前端，再运行 `make pack`，生成本地 `skynet-admin` 镜像。
+从源码构建镜像时，在仓库根目录运行 `make pack`。Docker 会构建前端并生成本地 `skynet-admin` 镜像。
+
+新版 Vue 3 前端位于本仓库的 `web/`。旧版源码及提交历史见 [skynet-admin-web](https://github.com/hanxi/skynet-admin-web)，主仓库最后使用的旧版提交为 `aefd699`。
 
 ## 本地运行
 
 本项目使用 wlua 0.1.0 和 Skynet 自带的 Lua 5.5.1。在 Debian 或 Ubuntu 上安装 `git`、`build-essential`、`autoconf` 和 `libssl-dev`，然后在项目根目录执行以下命令。启动前请确认 `conf/wlua.conf` 中配置的 MongoDB 实例已运行，默认地址为 `127.0.0.1:27017`。
 
 ```sh
-git submodule update --init --recursive
+npm --prefix web ci
+npm --prefix web run build
 sudo sh install.sh
 wlua version
 wlua start
 curl -fsS http://127.0.0.1:2788/
 ```
+
+前端构建需要 Node.js 22.18+（22.x）或 Node.js 24+。开发前端时，保持 wlua 运行，在仓库根目录执行 `npm --prefix web run dev` 后打开 Vite 打印的本地地址。Vite 会将 API 请求转发到 `127.0.0.1:2788`。
 
 在包含 `conf/wlua.conf` 的项目根目录运行以下命令。
 
@@ -60,15 +65,19 @@ curl -fsS http://127.0.0.1:2788/
 
 ## 截图
 
-增加节点
+集群概览
 
-![](img/addnode.png)
+![集群概览](img/dashboard.png)
+
+添加节点
+
+![添加节点](img/addnode.png)
 
 查看节点列表
 
-![](img/nodelist.png)
+![节点管理](img/nodelist.png)
 
 查看节点详情
 
-![](img/nodedetail.png)
+![节点状态](img/nodedetail.png)
 

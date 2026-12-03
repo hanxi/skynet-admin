@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --ui-radius: 0.55rem;
+  --ui-bg: #fff;
+  --ui-bg-muted: #f5f7fb;
+  --ui-border: #e2e8f0;
+}
+
+body {
+  background: var(--ui-bg-muted);
+  color: var(--ui-text);
+}
+
+::selection {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
