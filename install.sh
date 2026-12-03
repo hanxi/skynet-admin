@@ -1,7 +1,14 @@
 #!/bin/sh
+set -eu
 
-# install wlua
-git clone https://github.com/hanxi/wlua.git
-cd wlua
-make install
-cd -
+wlua_revision=600e814e89ce605e6949cc91793026ce6fc32948
+build_dir=$(mktemp -d)
+trap 'rm -rf -- "$build_dir"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+git init -q "$build_dir"
+git -C "$build_dir" fetch --depth 1 https://github.com/hanxi/wlua.git "$wlua_revision"
+git -C "$build_dir" checkout --detach FETCH_HEAD
+make -C "$build_dir" install "$@"
