@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 
-wlua_revision=600e814e89ce605e6949cc91793026ce6fc32948
+# wlua v0.1.0
+wlua_revision=49383c027fa4ea17e17f31ef5d327be14dfcfb84
 build_dir=$(mktemp -d)
 trap 'rm -rf -- "$build_dir"' EXIT
 trap 'exit 129' HUP

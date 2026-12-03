@@ -1,21 +1,24 @@
-FROM ubuntu:20.04
+FROM mongo:7.0 AS wlua-builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    autoconf build-essential ca-certificates git libssl-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY install.sh /install.sh
+RUN sh /install.sh -j"$(nproc)" && wlua version
+
+FROM mongo:7.0
 
 LABEL maintainer="im.hanxi@gmail.com"
 LABEL version="0.1"
 LABEL description="This is Docker Image for skynet-admin"
 
-RUN apt update
+COPY --from=wlua-builder /usr/local/wlua /usr/local/wlua
+COPY --from=wlua-builder /usr/local/bin/wlua /usr/local/bin/wlua
 
-RUN DEBIAN_FRONTEND="noninteractive" apt install -y git libssl-dev check libpcre3 libpcre3-dev build-essential libtool \
-    automake autoconf pkg-config mongodb && \
-    rm -rf /var/lib/apt/lists/* && \
-    apt clean
-
-# copy skynet-admin
-COPY . /skynet-admin
 WORKDIR /skynet-admin
-RUN sh install.sh
+COPY . .
 
-ENTRYPOINT ["sh", "entrypoint.sh"]
+ENTRYPOINT ["bash", "entrypoint.sh"]
 
 EXPOSE 2788

@@ -9,7 +9,8 @@ The Vue 2 and Element UI frontend is a Git submodule at `web/`. Views and API cl
 ## Build and Development
 
 - Run `git submodule update --init --recursive` after cloning to populate `web/`.
-- With wlua installed and MongoDB running, use `make start` to serve the app at `http://localhost:2788`. Use `make status` and `make stop` to manage it.
+- Install the pinned wlua 0.1.0 with `sh install.sh`. It uses the Lua 5.5.1 runtime bundled with Skynet.
+- With MongoDB running, use `wlua start` from the repository root to serve the app at `http://localhost:2788`. Use `wlua status`, `wlua reload`, `wlua restart`, and `wlua stop` to manage it. Run `wlua start --foreground` to view startup output in the terminal.
 - From `web/`, run `npm install` and `npm run dev` for frontend development. Run `npm run build:prod` to generate `web/dist/`, which wlua serves.
 - Run `make pack` from the root to build the local `skynet-admin` Docker image.
 

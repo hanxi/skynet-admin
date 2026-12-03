@@ -1,26 +1,27 @@
-.PHONY: check restart start stop reload status
+.PHONY: all check restart start stop reload status pack
+
+WLUA ?= wlua
+LUACHECK ?= luacheck
 
 all: check
 
 check:
-	luacheck `find app -name '*.lua' | xargs` --ignore 212/self --no-max-code-line-length
+	$(LUACHECK) app --ignore 212/self --no-max-code-line-length
 
 restart:
-	wlua stop
-	sleep 3
-	wlua start
+	$(WLUA) restart
 
 status:
-	@wlua status
+	@$(WLUA) status
 
 start:
-	wlua start
+	$(WLUA) start
 
 stop:
-	wlua stop
+	$(WLUA) stop
 
 reload:
-	wlua reload
+	$(WLUA) reload
 
 pack:
-	sh pack.sh
+	docker build -t skynet-admin .

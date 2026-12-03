@@ -6,13 +6,46 @@ skynet 集群管理工具
 
 ```shell
 docker pull hanxi/skynet-admin
-docker run -p 2788:2788 -d hanxi/skynet-admin
+docker run -p 2788:2788 -v skynet-admin-data:/data/db -d hanxi/skynet-admin
 ```
 
 浏览器进入： <http://localhost:2788>
 
 默认用户： `admin`
 默认密码： `admin`
+
+Docker 镜像内置 MongoDB 7.0，数据通过 `/data/db` 挂载到命名卷。升级旧版 MongoDB 部署时，先备份原数据库，再将数据恢复到新版 MongoDB。
+
+从源码构建镜像时，先运行 `git submodule update --init --recursive` 拉取前端，再运行 `make pack`，生成本地 `skynet-admin` 镜像。
+
+## 本地运行
+
+本项目使用 wlua 0.1.0 和 Skynet 自带的 Lua 5.5.1。在 Debian 或 Ubuntu 上安装 `git`、`build-essential`、`autoconf` 和 `libssl-dev`，然后在项目根目录执行以下命令。启动前请确认 `conf/wlua.conf` 中配置的 MongoDB 实例已运行，默认地址为 `127.0.0.1:27017`。
+
+```sh
+git submodule update --init --recursive
+sudo sh install.sh
+wlua version
+wlua start
+curl -fsS http://127.0.0.1:2788/
+```
+
+在包含 `conf/wlua.conf` 的项目根目录运行以下命令。
+
+| 命令 | 用途 |
+| --- | --- |
+| `wlua start` | 后台启动，等待 HTTP 服务就绪 |
+| `wlua start --foreground` | 在当前终端运行，便于查看启动输出 |
+| `wlua status` | 查看运行状态，服务停止时返回非零退出码 |
+| `wlua reload` | 重载应用代码 |
+| `wlua restart` | 重启服务，应用配置变更 |
+| `wlua stop` | 正常停止服务并等待退出 |
+| `wlua cutlog` | 轮转应用日志 |
+| `wlua kill` | 强制停止服务，Linux 需要内核支持 pidfd |
+
+应用日志位于 `log/wlua.log`，后台启动输出写入 `log/server.log`。 [wlua 0.1.0 命令说明](https://github.com/hanxi/wlua/blob/v0.1.0/README_zh.md#快速开始)
+
+从 wlua 0.0.x 升级时，先在旧版工作区运行旧版 `wlua stop`。然后通过 `WLUA_HOME` 和 `WLUA_BIN` 指定新的安装目录和启动器，或备份并移开默认路径 `/usr/local/wlua` 和 `/usr/local/bin/wlua` 后重新安装。若使用自定义启动器路径，请将其所在目录加入 `PATH`。
 
 ## 功能
 
